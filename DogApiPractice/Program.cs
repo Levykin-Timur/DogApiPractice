@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.IO;  // ДОБАВЛЕНО
 using Newtonsoft.Json;
 
 namespace DogApiPractice
@@ -34,7 +35,6 @@ namespace DogApiPractice
                 Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 1: Случайная собака ---");
                 try
                 {
-                    // ИСПРАВЛЕННЫЙ URL:
                     string imageJson = await client.GetStringAsync("https://dog.ceo/api/breeds/image/random");
                     DogImageResponse imageResult = JsonConvert.DeserializeObject<DogImageResponse>(imageJson);
 
@@ -56,7 +56,6 @@ namespace DogApiPractice
                 Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 2: Список пород (первые 5) ---");
                 try
                 {
-                    // ИСПРАВЛЕННЫЙ URL:
                     string breedsJson = await client.GetStringAsync("https://dog.ceo/api/breeds/list/all");
                     DogBreedsResponse breedsResult = JsonConvert.DeserializeObject<DogBreedsResponse>(breedsJson);
 
@@ -70,7 +69,6 @@ namespace DogApiPractice
                         {
                             if (count >= 5) break;
 
-                            // Учитываем подвиды
                             if (breedsResult.message[breed].Count > 0)
                             {
                                 Console.WriteLine($"- {breed} (подвиды: {string.Join(", ", breedsResult.message[breed])})");
@@ -81,6 +79,9 @@ namespace DogApiPractice
                             }
                             count++;
                         }
+
+                        // НОВАЯ ФУНКЦИЯ - СОХРАНЕНИЕ В ФАЙЛ
+                        await SaveBreedsToFile(breedsResult);
                     }
                     else
                     {
@@ -94,6 +95,42 @@ namespace DogApiPractice
 
                 Console.WriteLine("\nНажмите Enter для выхода...");
                 Console.ReadLine();
+            }
+        }
+
+        // НОВЫЙ МЕТОД ДЛЯ СОХРАНЕНИЯ В ФАЙЛ
+        static async Task SaveBreedsToFile(DogBreedsResponse breedsResult)
+        {
+            try
+            {
+                // Сохраняем на рабочий стол
+                string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                string fileName = $"breeds_{DateTime.Now:yyyy-MM-dd_HH-mm}.txt";
+                string fullPath = Path.Combine(desktopPath, fileName);
+
+                using (StreamWriter writer = new StreamWriter(fullPath))
+                {
+                    writer.WriteLine($"Список пород собак (получен: {DateTime.Now})");
+                    writer.WriteLine(new string('=', 50));
+
+                    foreach (var breed in breedsResult.message)
+                    {
+                        if (breed.Value.Count > 0)
+                        {
+                            writer.WriteLine($"• {breed.Key} (подвиды: {string.Join(", ", breed.Value)})");
+                        }
+                        else
+                        {
+                            writer.WriteLine($"• {breed.Key}");
+                        }
+                    }
+                }
+
+                Console.WriteLine($"\n✅ Список пород сохранен на рабочий стол: {fullPath}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"\n❌ Ошибка при сохранении файла: {ex.Message}");
             }
         }
     }

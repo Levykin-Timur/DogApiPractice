@@ -23,7 +23,6 @@ namespace DogApiPractice
     {
         static void Main(string[] args)
         {
-            Console.ReadLine();
             // Запускаем нужный режим
             if (args.Length > 0)
             {
@@ -55,10 +54,6 @@ namespace DogApiPractice
             {
                 RunApiAsync("all").GetAwaiter().GetResult();
             }
-
-            // 👇 ЭТА СТРОЧКА БУДЕТ ЖДАТЬ НАЖАТИЯ ENTER В ЛЮБОМ СЛУЧАЕ
-            Console.WriteLine("\nНажмите Enter для выхода...");
-            Console.ReadLine();
         }
 
         static void ShowHelp()
@@ -141,6 +136,17 @@ namespace DogApiPractice
                                 }
                                 count++;
                             }
+                            // Подсчет общего количества пород
+                            int totalBreeds = breedsResult.message.Count;
+                            int totalSubBreeds = 0;
+                            foreach (var breed in breedsResult.message)
+                            {
+                                totalSubBreeds += breed.Value.Count;
+                            }
+
+                            Console.WriteLine($"\nСтатистика:");
+                            Console.WriteLine($"   Всего пород: {totalBreeds}");
+                            Console.WriteLine($"   Всего подвидов: {totalSubBreeds}");
 
                             // Сохраняем все породы в файл
                             await SaveBreedsToFile(breedsResult);

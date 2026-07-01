@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.IO;  // ДОБАВЛЕНО
+using System.IO;
 using Newtonsoft.Json;
 
 namespace DogApiPractice
@@ -23,82 +23,147 @@ namespace DogApiPractice
     {
         static void Main(string[] args)
         {
-            RunApiAsync().GetAwaiter().GetResult();
+            Console.ReadLine();
+            // Запускаем нужный режим
+            if (args.Length > 0)
+            {
+                switch (args[0].ToLower())
+                {
+                    case "--help":
+                    case "-h":
+                        ShowHelp();
+                        break;
+                    case "--image":
+                    case "-i":
+                        RunApiAsync("image").GetAwaiter().GetResult();
+                        break;
+                    case "--breeds":
+                    case "-b":
+                        RunApiAsync("breeds").GetAwaiter().GetResult();
+                        break;
+                    case "--all":
+                    case "-a":
+                        RunApiAsync("all").GetAwaiter().GetResult();
+                        break;
+                    default:
+                        Console.WriteLine($"❌ Неизвестный аргумент: {args[0]}");
+                        ShowHelp();
+                        break;
+                }
+            }
+            else
+            {
+                RunApiAsync("all").GetAwaiter().GetResult();
+            }
+
+            // 👇 ЭТА СТРОЧКА БУДЕТ ЖДАТЬ НАЖАТИЯ ENTER В ЛЮБОМ СЛУЧАЕ
+            Console.WriteLine("\nНажмите Enter для выхода...");
+            Console.ReadLine();
         }
 
-        static async Task RunApiAsync()
+        static void ShowHelp()
         {
+            Console.WriteLine("🐕 Dog API Practice - консольное приложение");
+            Console.WriteLine(new string('=', 40));
+            Console.WriteLine("Использование:");
+            Console.WriteLine("  DogApiPractice.exe              - полный вывод");
+            Console.WriteLine("  DogApiPractice.exe --image      - только случайная картинка");
+            Console.WriteLine("  DogApiPractice.exe --breeds     - только список пород");
+            Console.WriteLine("  DogApiPractice.exe --all        - полный вывод");
+            Console.WriteLine("  DogApiPractice.exe --help       - показать справку");
+            Console.WriteLine();
+            Console.WriteLine("Короткие версии:");
+            Console.WriteLine("  -i    --image");
+            Console.WriteLine("  -b    --breeds");
+            Console.WriteLine("  -a    --all");
+            Console.WriteLine("  -h    --help");
+            Console.WriteLine("\nНажмите Enter для выхода...");
+            Console.ReadLine();
+        }
+
+        static async Task RunApiAsync(string mode = "all")
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
             using (HttpClient client = new HttpClient())
             {
                 client.DefaultRequestHeaders.Add("User-Agent", "C# Console Application");
 
-                Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 1: Случайная собака ---");
-                try
+                if (mode == "all" || mode == "image")
                 {
-                    string imageJson = await client.GetStringAsync("https://dog.ceo/api/breeds/image/random");
-                    DogImageResponse imageResult = JsonConvert.DeserializeObject<DogImageResponse>(imageJson);
-
-                    if (imageResult?.status == "success")
+                    Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 1: Случайная собака ---");
+                    try
                     {
-                        Console.WriteLine($"Статус ответа: {imageResult.status}");
-                        Console.WriteLine($"Ссылка на фото: {imageResult.message}\n");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Не удалось получить картинку\n");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Ошибка при запросе картинки: {ex.Message}\n");
-                }
+                        string imageJson = await client.GetStringAsync("https://dog.ceo/api/breeds/image/random");
+                        DogImageResponse imageResult = JsonConvert.DeserializeObject<DogImageResponse>(imageJson);
 
-                Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 2: Список пород (первые 5) ---");
-                try
-                {
-                    string breedsJson = await client.GetStringAsync("https://dog.ceo/api/breeds/list/all");
-                    DogBreedsResponse breedsResult = JsonConvert.DeserializeObject<DogBreedsResponse>(breedsJson);
-
-                    if (breedsResult?.status == "success")
-                    {
-                        Console.WriteLine($"Статус ответа: {breedsResult.status}");
-                        Console.WriteLine("Некоторые доступные породы:");
-
-                        int count = 0;
-                        foreach (var breed in breedsResult.message.Keys)
+                        if (imageResult?.status == "success")
                         {
-                            if (count >= 5) break;
-
-                            if (breedsResult.message[breed].Count > 0)
-                            {
-                                Console.WriteLine($"- {breed} (подвиды: {string.Join(", ", breedsResult.message[breed])})");
-                            }
-                            else
-                            {
-                                Console.WriteLine($"- {breed}");
-                            }
-                            count++;
+                            Console.WriteLine($"Статус ответа: {imageResult.status}");
+                            Console.WriteLine($"Ссылка на фото: {imageResult.message}\n");
                         }
-
-                        // НОВАЯ ФУНКЦИЯ - СОХРАНЕНИЕ В ФАЙЛ
-                        await SaveBreedsToFile(breedsResult);
+                        else
+                        {
+                            Console.WriteLine("Не удалось получить картинку\n");
+                        }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        Console.WriteLine("Не удалось получить список пород");
+                        Console.WriteLine($"Ошибка при запросе картинки: {ex.Message}\n");
                     }
                 }
-                catch (Exception ex)
+
+                if (mode == "all" || mode == "breeds")
                 {
-                    Console.WriteLine($"Ошибка при запросе пород: {ex.Message}");
+                    Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 2: Список пород ---");
+                    try
+                    {
+                        string breedsJson = await client.GetStringAsync("https://dog.ceo/api/breeds/list/all");
+                        DogBreedsResponse breedsResult = JsonConvert.DeserializeObject<DogBreedsResponse>(breedsJson);
+
+                        if (breedsResult?.status == "success")
+                        {
+                            Console.WriteLine($"Статус ответа: {breedsResult.status}");
+                            Console.WriteLine("Некоторые доступные породы:");
+
+                            int count = 0;
+                            foreach (var breed in breedsResult.message.Keys)
+                            {
+                                if (count >= 5) break;
+
+                                if (breedsResult.message[breed].Count > 0)
+                                {
+                                    Console.WriteLine($"- {breed} (подвиды: {string.Join(", ", breedsResult.message[breed])})");
+                                }
+                                else
+                                {
+                                    Console.WriteLine($"- {breed}");
+                                }
+                                count++;
+                            }
+
+                            // Сохраняем все породы в файл
+                            await SaveBreedsToFile(breedsResult);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Не удалось получить список пород");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Ошибка при запросе пород: {ex.Message}");
+                    }
                 }
 
-                Console.WriteLine("\nНажмите Enter для выхода...");
-                Console.ReadLine();
+                stopwatch.Stop();
+                Console.WriteLine($"\n⏱️ Время выполнения: {stopwatch.ElapsedMilliseconds} мс");
             }
+
+            Console.WriteLine("\nНажмите Enter для выхода...");
+            Console.ReadLine();
         }
 
-        // НОВЫЙ МЕТОД ДЛЯ СОХРАНЕНИЯ В ФАЙЛ
         static async Task SaveBreedsToFile(DogBreedsResponse breedsResult)
         {
             try
@@ -126,7 +191,7 @@ namespace DogApiPractice
                     }
                 }
 
-                Console.WriteLine($"\n✅ Список пород сохранен на рабочий стол: {fullPath}");
+                Console.WriteLine($"\n✅ Список пород сохранен на рабочий стол: {fileName}");
             }
             catch (Exception ex)
             {

@@ -45,7 +45,7 @@ namespace DogApiPractice
                         RunApiAsync("all").GetAwaiter().GetResult();
                         break;
                     default:
-                        Console.WriteLine($"❌ Неизвестный аргумент: {args[0]}");
+                        Console.WriteLine($" Неизвестный аргумент: {args[0]}");
                         ShowHelp();
                         break;
                 }
@@ -58,7 +58,7 @@ namespace DogApiPractice
 
         static void ShowHelp()
         {
-            Console.WriteLine("🐕 Dog API Practice - консольное приложение");
+            Console.WriteLine("Dog API Practice - консольное приложение");
             Console.WriteLine(new string('=', 40));
             Console.WriteLine("Использование:");
             Console.WriteLine("  DogApiPractice.exe              - полный вывод");
@@ -99,12 +99,12 @@ namespace DogApiPractice
                         }
                         else
                         {
-                            WriteLineColored("❌ Не удалось получить картинку", ConsoleColor.Red);
+                            WriteLineColored("Не удалось получить картинку", ConsoleColor.Red);
                         }
                     }
                     catch (Exception ex)
                     {
-                        WriteLineColored($"❌ Ошибка при запросе: {ex.Message}", ConsoleColor.Red);
+                        WriteLineColored($"Ошибка при запросе: {ex.Message}", ConsoleColor.Red);
                     }
                 }
 
@@ -144,7 +144,7 @@ namespace DogApiPractice
                                 totalSubBreeds += breed.Value.Count;
                             }
 
-                            WriteLineColored($"\n📊 Статистика:", ConsoleColor.Cyan);
+                            WriteLineColored($"\nСтатистика:", ConsoleColor.Cyan);
                             WriteLineColored($"   Всего пород: {totalBreeds}", ConsoleColor.Yellow);
                             WriteLineColored($"   Всего подвидов: {totalSubBreeds}", ConsoleColor.Yellow);
 
@@ -163,7 +163,7 @@ namespace DogApiPractice
                 }
 
                 stopwatch.Stop();
-                WriteLineColored($"\n⏱️ Время выполнения: {stopwatch.ElapsedMilliseconds} мс", ConsoleColor.Magenta);
+                WriteLineColored($"\nВремя выполнения: {stopwatch.ElapsedMilliseconds} мс", ConsoleColor.Magenta);
             }
 
             Console.WriteLine("\nНажмите Enter для выхода...");
@@ -197,11 +197,11 @@ namespace DogApiPractice
                     }
                 }
 
-                WriteLineColored($"\n✅ Список пород сохранен на рабочий стол: {fileName}", ConsoleColor.Green);
+                WriteLineColored($"\n Список пород сохранен на рабочий стол: {fileName}", ConsoleColor.Green);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"\n❌ Ошибка при сохранении файла: {ex.Message}");
+                Console.WriteLine($"\n Ошибка при сохранении файла: {ex.Message}");
             }
         }
         static void WriteColored(string text, ConsoleColor color)

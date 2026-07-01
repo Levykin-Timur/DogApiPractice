@@ -99,12 +99,12 @@ namespace DogApiPractice
                         }
                         else
                         {
-                            Console.WriteLine("Не удалось получить картинку\n");
+                            WriteLineColored("❌ Не удалось получить картинку", ConsoleColor.Red);
                         }
                     }
                     catch (Exception ex)
                     {
-                        Console.WriteLine($"Ошибка при запросе картинки: {ex.Message}\n");
+                        WriteLineColored($"❌ Ошибка при запросе: {ex.Message}", ConsoleColor.Red);
                     }
                 }
 
@@ -144,9 +144,9 @@ namespace DogApiPractice
                                 totalSubBreeds += breed.Value.Count;
                             }
 
-                            Console.WriteLine($"\nСтатистика:");
-                            Console.WriteLine($"   Всего пород: {totalBreeds}");
-                            Console.WriteLine($"   Всего подвидов: {totalSubBreeds}");
+                            WriteLineColored($"\n📊 Статистика:", ConsoleColor.Cyan);
+                            WriteLineColored($"   Всего пород: {totalBreeds}", ConsoleColor.Yellow);
+                            WriteLineColored($"   Всего подвидов: {totalSubBreeds}", ConsoleColor.Yellow);
 
                             // Сохраняем все породы в файл
                             await SaveBreedsToFile(breedsResult);
@@ -163,7 +163,7 @@ namespace DogApiPractice
                 }
 
                 stopwatch.Stop();
-                Console.WriteLine($"\n⏱️ Время выполнения: {stopwatch.ElapsedMilliseconds} мс");
+                WriteLineColored($"\n⏱️ Время выполнения: {stopwatch.ElapsedMilliseconds} мс", ConsoleColor.Magenta);
             }
 
             Console.WriteLine("\nНажмите Enter для выхода...");
@@ -197,12 +197,25 @@ namespace DogApiPractice
                     }
                 }
 
-                Console.WriteLine($"\n✅ Список пород сохранен на рабочий стол: {fileName}");
+                WriteLineColored($"\n✅ Список пород сохранен на рабочий стол: {fileName}", ConsoleColor.Green);
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"\n❌ Ошибка при сохранении файла: {ex.Message}");
             }
+        }
+        static void WriteColored(string text, ConsoleColor color)
+        {
+            Console.ForegroundColor = color;
+            Console.Write(text);
+            Console.ResetColor();
+        }
+
+        static void WriteLineColored(string text, ConsoleColor color)
+        {
+            Console.ForegroundColor = color;
+            Console.WriteLine(text);
+            Console.ResetColor();
         }
     }
 }

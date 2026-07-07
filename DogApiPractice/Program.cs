@@ -97,6 +97,7 @@ namespace DogApiPractice
                         {
                             Console.WriteLine($"Статус ответа: {imageResult.status}");
                             Console.WriteLine($"Ссылка на фото: {imageResult.message}\n");
+                            Console.WriteLine();
                         }
                         else
                         {
@@ -111,6 +112,7 @@ namespace DogApiPractice
 
                 if (mode == "all" || mode == "breeds")
                 {
+                    Console.WriteLine(new string('-', 40));
                     Console.WriteLine("--- ТЕСТ ЭНДПОИНТА 2: Список пород ---");
                     try
                     {

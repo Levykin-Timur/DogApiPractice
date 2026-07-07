@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.IO;
 using Newtonsoft.Json;
+// Dog API Practice v2.0 - Updated 2026
 
 namespace DogApiPractice
 {
